@@ -235,6 +235,48 @@ def get_expense_context(data):
 print("Retrieval and expense functions added!")
 
 
+def get_monthly_summary(data):
+    df = data.copy()
+
+    # Convert dates into datetime format
+    df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
+    df["Amount"] = pd.to_numeric(df["Amount"], errors="coerce")
+
+    df = df.dropna(subset=["Date", "Amount"])
+
+    if df.empty:
+        return "No valid expense records available."
+
+    # Extract month
+    df["Month"] = df["Date"].dt.to_period("M").astype(str)
+
+    # Monthly total
+    monthly_totals = df.groupby("Month")["Amount"].sum()
+
+    # Category-wise totals
+    if "Category" not in df.columns:
+        df["Category"] = df["Description"].apply(categorize_expense)
+
+    category_totals = df.groupby("Category")["Amount"].sum()
+
+    highest_category = category_totals.idxmax()
+
+    return f"""
+    MONTHLY EXPENSE SUMMARY
+
+    Month-wise Expenses:
+    {monthly_totals.to_string()}
+
+    Category-wise Expenses:
+    {category_totals.to_string()}
+
+    Highest Spending Category: {highest_category}
+
+    Total Expenses: ₹{df["Amount"].sum():,.2f}
+    """
+
+
+
 # ---------------- CALCULATOR TOOL ----------------
 
 def calculator_tool(operation, a, b):
