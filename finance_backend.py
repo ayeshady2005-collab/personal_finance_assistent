@@ -314,7 +314,59 @@ def classify_question(state: FinanceState):
 
 # Generate the final answer
 
+
 def answer_question(question, data):
+
+    import re
+
+    # Detect and extract a basic calculation
+    def extract_calculation(question):
+
+        q = question.lower().replace(",", "")
+
+        # Example: 20% of 5000
+        match = re.search(
+            r"(\d+(?:\.\d+)?)\s*%\s*of\s*(\d+(?:\.\d+)?)",
+            q
+        )
+
+        if match:
+            return {
+                "operation": "percentage",
+                "a": float(match.group(1)),
+                "b": float(match.group(2))
+            }
+
+        # Example: 200 + 300
+        match = re.search(
+            r"(\d+(?:\.\d+)?)\s*([+\-*/])\s*(\d+(?:\.\d+)?)",
+            q
+        )
+
+        if match:
+            operations = {
+                "+": "add",
+                "-": "subtract",
+                "*": "multiply",
+                "/": "divide"
+            }
+
+            return {
+                "operation": operations[match.group(2)],
+                "a": float(match.group(1)),
+                "b": float(match.group(3))
+            }
+
+        return None
+
+    def classify_with_calculator(state):
+
+        calculation = extract_calculation(state["question"])
+
+        if calculation:
+            return {"route": "calculation"}
+
+        return classify_question(state)
 
     def prepare_context(state):
 
@@ -335,6 +387,25 @@ def answer_question(question, data):
             )
 
             print("Adaptive retrieval depth:", depth)
+
+        if state["route"] == "calculation":
+
+            calculation = extract_calculation(state["question"])
+
+            result = calculator_tool(
+                calculation["operation"],
+                calculation["a"],
+                calculation["b"]
+            )
+
+            expense_context = (
+                f"Calculator operation: {calculation['operation']}\n"
+                f"First value: {calculation['a']}\n"
+                f"Second value: {calculation['b']}\n"
+                f"Calculated result: {result}"
+            )
+
+            print("Calculator tool invoked successfully.")
 
         return {
             "expense_context": expense_context,
@@ -357,6 +428,7 @@ def answer_question(question, data):
         Instructions:
         - Use actual expense data when available.
         - Use retrieved knowledge when available.
+        - If a calculator result is provided, use that exact result.
         - Never invent financial figures.
         - Explain concepts in simple language.
         - Provide educational guidance, not personalised
@@ -372,7 +444,7 @@ def answer_question(question, data):
 
     graph_builder = StateGraph(FinanceState)
 
-    graph_builder.add_node("classify", classify_question)
+    graph_builder.add_node("classify", classify_with_calculator)
     graph_builder.add_node("retrieve", prepare_context)
     graph_builder.add_node("generate", generate_answer)
 
@@ -394,6 +466,7 @@ def answer_question(question, data):
     result = finance_graph.invoke(initial_state)
 
     return result["answer"]
+
 
 
 print("LangGraph finance agent added successfully!")
