@@ -217,6 +217,15 @@ else:
 
         try:
             user_df = pd.read_csv(uploaded_file)
+            
+from finance_backend import get_monthly_summary
+
+st.subheader("📅 Monthly Expense Summary")
+
+if user_df is not None:
+    summary = get_monthly_summary(user_df)
+    st.text(summary)
+
 
             required_columns = ["Date", "Description", "Amount"]
 
