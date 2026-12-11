@@ -234,6 +234,42 @@ def get_expense_context(data):
 
 print("Retrieval and expense functions added!")
 
+
+# ---------------- CALCULATOR TOOL ----------------
+
+def calculator_tool(operation, a, b):
+    """
+    Calculator tool for financial calculations.
+    Supports addition, subtraction, multiplication,
+    division and percentage calculations.
+    """
+
+    a = float(a)
+    b = float(b)
+
+    if operation == "add":
+        result = a + b
+
+    elif operation == "subtract":
+        result = a - b
+
+    elif operation == "multiply":
+        result = a * b
+
+    elif operation == "divide":
+        if b == 0:
+            return "Error: Cannot divide by zero."
+        result = a / b
+
+    elif operation == "percentage":
+        result = (a / 100) * b
+
+    else:
+        return "Error: Unsupported calculator operation."
+
+    return round(result, 2)
+
+
 # LangGraph Agent State
 
 class FinanceState(TypedDict):
