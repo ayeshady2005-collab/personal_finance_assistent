@@ -3,7 +3,7 @@ import os
 import streamlit as st
 import pandas as pd
 
-from finance_backend import answer_question
+from finance_backend import answer_question, get_monthly_summary
 
 st.set_page_config(
     page_title="MoneyMuse AI",
